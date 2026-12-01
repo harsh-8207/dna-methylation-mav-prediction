@@ -1,0 +1,25 @@
+# Raw genomics datasets (~4.9 GB; see README.md for public download links)
+/data_raw/
+
+# Local Python virtual environment
+.venv/
+venv/
+env/
+
+# Legacy exploratory v1 directories at repo root (superseded by project_v2/)
+/src/
+/data_processed/
+/results/
+
+# Python & Jupyter cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

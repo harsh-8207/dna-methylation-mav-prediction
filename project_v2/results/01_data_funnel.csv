@@ -1,0 +1,6 @@
+Stage,Count,Notes
+"1. GENCODE v50 Genes (chr1-22, chrX)",78024,"Excludes chrY, chrM, unplaced scaffolds"
+2. Strictly protein_coding Genes,20033,"Removes lncRNAs, pseudogenes, artifacts"
+3. Expressed in CLL scRNA-seq (>=3/5 samples),5669,">=500 genes/cell, >=2% cells, excludes MT-* & RPS/RPL"
+4. WGBS Promoter Coverage (>=3 CpGs at >=10x in +-500bp),5629,"Merged 635,589 symmetric CpGs from 58,607,924 raw rows"
+5. Final Clean ML Dataset (All Features Valid),5629,Dropped 40 low-CpG/missing rows

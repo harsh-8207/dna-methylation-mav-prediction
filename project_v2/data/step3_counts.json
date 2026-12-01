@@ -1,0 +1,7 @@
+{
+  "total_wgbs_rows": 58607924,
+  "promoter_raw_rows": 1477842,
+  "merged_cpg_sites_before_cov": 760426,
+  "merged_cpg_sites_ge10x": 635589,
+  "genes_ge3_cpgs_500bp": 5629
+}
