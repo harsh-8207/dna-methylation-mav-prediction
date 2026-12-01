@@ -41,11 +41,12 @@ Genes expressed at the same average level can exhibit drastically different cell
 
 ### 4. Binary Classification (`High-MAV Q4` vs. `Stable Q1`, `n = 559` unseen extremes)
 
-| Model | ROC-AUC | Accuracy |
-| :--- | :---: | :---: |
-| Logistic Regression | `0.6757` | `63.86%` |
-| HistGradientBoosting Classifier | `0.7053` | `64.04%` |
-| **Random Forest Classifier** | **`0.7062`** | **`63.33%`** |
+| Model | Validation Accuracy (5-Fold CV) | Unseen Test Accuracy | Validation ROC-AUC (5-Fold CV) | Unseen Test ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: |
+| Dummy Baseline (Most Frequent) | `50.0% ± 0.1%` | `49.73%` | `0.500 ± 0.000` | `0.5000` |
+| Logistic Regression | `61.0% ± 1.2%` | `63.86%` | `0.657 ± 0.024` | `0.6757` |
+| **Random Forest Classifier** | **`62.2% ± 3.3%`** | `63.33%` | **`0.674 ± 0.032`** | **`0.7062`** |
+| **HistGradientBoosting Classifier** | `61.7% ± 2.5%` | **`64.04%`** | `0.665 ± 0.026` | `0.7053` |
 
 ---
 
@@ -59,13 +60,16 @@ Genes expressed at the same average level can exhibit drastically different cell
 | :---: | :---: |
 | ![Regression & Ablation](project_v2/results/fig4_regression_benchmark_and_ablation.png) | ![Diagnostics & ROC](project_v2/results/fig6_test_diagnostics_and_roc.png) |
 
+### Validation vs. Unseen Test Accuracy & ROC-AUC Comparison (3 Algorithms)
+
+![Validation vs Test Accuracy](project_v2/results/fig7_validation_vs_test_accuracy.png)
+
 ---
 
 ## Repository Structure
 
 ```text
 .
-├── Genomics_ML_Project_v2_Roadmap.pdf      # Complete technical roadmap document
 ├── requirements.txt                        # Python dependencies
 ├── project_v2/
 │   ├── src/

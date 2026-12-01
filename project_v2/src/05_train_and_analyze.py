@@ -417,12 +417,17 @@ def main():
     best_rf_cls = None
     for name, clf in cls_models.items():
         cv_auc = cross_val_score(clf, X_tr_cls, y_tr_cls, cv=skf, scoring="roc_auc", n_jobs=-1)
+        cv_acc = cross_val_score(clf, X_tr_cls, y_tr_cls, cv=skf, scoring="accuracy", n_jobs=-1)
         clf.fit(X_tr_cls, y_tr_cls)
         prob = clf.predict_proba(X_te_cls)[:, 1]
         pred_lbl = clf.predict(X_te_cls)
         cls_rows.append({
             "Model": name,
+            "CV_Accuracy": float(np.mean(cv_acc)),
+            "CV_Accuracy_Std": float(np.std(cv_acc)),
+            "Test_Accuracy": float(accuracy_score(y_te_cls, pred_lbl)),
             "CV_ROC_AUC": float(np.mean(cv_auc)),
+            "CV_ROC_AUC_Std": float(np.std(cv_auc)),
             "Test_ROC_AUC": float(roc_auc_score(y_te_cls, prob)),
             "Accuracy": float(accuracy_score(y_te_cls, pred_lbl)),
             "Precision": float(precision_score(y_te_cls, pred_lbl, zero_division=0)),
@@ -585,7 +590,78 @@ def main():
     plt.savefig(os.path.join(RES_DIR, "fig6_test_diagnostics_and_roc.png"), dpi=180, bbox_inches="tight")
     plt.close()
 
-    print(f"\nAll 6 CSV tables, 6 figures, and models_v2.joblib saved inside '{RES_DIR}'!")
+    # --- Fig 7: Validation (5-Fold CV) vs. Unseen Test Accuracy & ROC-AUC across 3 Algorithms ---
+    plot_cls = cls_df[cls_df["Model"] != "Dummy Baseline (Most Freq)"].copy().reset_index(drop=True)
+    short_names = [
+        m.replace(" Classifier", "") for m in plot_cls["Model"]
+    ]
+    x = np.arange(len(short_names))
+    width = 0.34
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.2))
+
+    # Left Panel: Validation vs. Test Accuracy (%)
+    cv_acc_pct = plot_cls["CV_Accuracy"].to_numpy() * 100.0
+    cv_acc_std_pct = plot_cls["CV_Accuracy_Std"].to_numpy() * 100.0
+    te_acc_pct = plot_cls["Test_Accuracy"].to_numpy() * 100.0
+    dum_acc_pct = float(cls_df.loc[cls_df["Model"] == "Dummy Baseline (Most Freq)", "Test_Accuracy"].iloc[0]) * 100.0
+
+    b1 = axes[0].bar(
+        x - width / 2, cv_acc_pct, width, yerr=cv_acc_std_pct, capsize=4,
+        color="#3B82F6", edgecolor="#1E3A8A", linewidth=0.8, error_kw={"elinewidth": 1.1, "ecolor": "#1E293B"},
+        label="Validation Accuracy (5-Fold CV ± 1 SD)",
+    )
+    b2 = axes[0].bar(
+        x + width / 2, te_acc_pct, width,
+        color="#0F766E", edgecolor="#115E59", linewidth=0.8,
+        label="Unseen Test Accuracy (20% Holdout)",
+    )
+    axes[0].axhline(dum_acc_pct, color="#DC2626", linestyle="--", lw=1.2, label=f"Dummy Baseline ({dum_acc_pct:.1f}%)")
+    axes[0].set_ylim(40, 78)
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(short_names, fontsize=10)
+    axes[0].set_ylabel("Classification Accuracy (%)", fontsize=10.5)
+    axes[0].set_title("Validation vs. Unseen Test Accuracy (3 Algorithms)", pad=12, fontweight="bold")
+    axes[0].legend(loc="upper left", fontsize=8.8, frameon=True)
+    axes[0].grid(axis="y", alpha=0.3)
+    for bar, val, err in zip(b1, cv_acc_pct, cv_acc_std_pct):
+        axes[0].text(bar.get_x() + bar.get_width() / 2, val + err + 0.9, f"{val:.1f}%", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#1E3A8A")
+    for bar, val in zip(b2, te_acc_pct):
+        axes[0].text(bar.get_x() + bar.get_width() / 2, val + 0.9, f"{val:.1f}%", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#0F766E")
+
+    # Right Panel: Validation vs. Test ROC-AUC
+    cv_auc_vals = plot_cls["CV_ROC_AUC"].to_numpy()
+    cv_auc_stds = plot_cls["CV_ROC_AUC_Std"].to_numpy()
+    te_auc_vals = plot_cls["Test_ROC_AUC"].to_numpy()
+
+    b3 = axes[1].bar(
+        x - width / 2, cv_auc_vals, width, yerr=cv_auc_stds, capsize=4,
+        color="#6366F1", edgecolor="#312E81", linewidth=0.8, error_kw={"elinewidth": 1.1, "ecolor": "#1E293B"},
+        label="Validation ROC-AUC (5-Fold CV ± 1 SD)",
+    )
+    b4 = axes[1].bar(
+        x + width / 2, te_auc_vals, width,
+        color="#D97706", edgecolor="#92400E", linewidth=0.8,
+        label="Unseen Test ROC-AUC (20% Holdout)",
+    )
+    axes[1].axhline(0.50, color="#DC2626", linestyle="--", lw=1.2, label="Random Chance (AUC = 0.500)")
+    axes[1].set_ylim(0.45, 0.82)
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(short_names, fontsize=10)
+    axes[1].set_ylabel("ROC-AUC Score", fontsize=10.5)
+    axes[1].set_title("Validation vs. Unseen Test ROC-AUC (3 Algorithms)", pad=12, fontweight="bold")
+    axes[1].legend(loc="upper left", fontsize=8.8, frameon=True)
+    axes[1].grid(axis="y", alpha=0.3)
+    for bar, val, err in zip(b3, cv_auc_vals, cv_auc_stds):
+        axes[1].text(bar.get_x() + bar.get_width() / 2, val + err + 0.008, f"{val:.3f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#312E81")
+    for bar, val in zip(b4, te_auc_vals):
+        axes[1].text(bar.get_x() + bar.get_width() / 2, val + 0.008, f"{val:.3f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#92400E")
+
+    plt.tight_layout()
+    plt.savefig(os.path.join(RES_DIR, "fig7_validation_vs_test_accuracy.png"), dpi=180, bbox_inches="tight")
+    plt.close()
+
+    print(f"\nAll 6 CSV tables, 7 figures, and models_v2.joblib saved inside '{RES_DIR}'!")
 
 
 if __name__ == "__main__":

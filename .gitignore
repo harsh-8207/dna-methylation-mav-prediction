@@ -18,6 +18,9 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 
+# Local-only roadmap PDF (excluded from public repo)
+/Genomics_ML_Project_v2_Roadmap.pdf
+
 # OS & editor clutter
 .DS_Store
 Thumbs.db
